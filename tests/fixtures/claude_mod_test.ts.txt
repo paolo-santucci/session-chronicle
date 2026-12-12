@@ -1,0 +1,60 @@
+import { expect, test } from 'claude-code/testing'
+
+const TOOL = 'mcp__session-chronicle-tools__memory_session_context'
+
+// The hooks a test registers stand for the engine beneath the mod.
+function engine(on: any, version: string, reply: object, seen: { registered: string[]; runs: any[] }) {
+  on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
+  on('session.version', () => ({ value: { version } }))
+  on('session.id', () => ({ value: 'native-session' }))
+  on('session.root', () => ({ value: '/work' }))
+  on('ui.log', () => ({ value: undefined }))
+  on('tool.register', (_: unknown, e: any) => {
+    seen.registered.push(e.name ?? e.tool?.name)
+    return { value: { tool: TOOL } }
+  })
+  on('process.run', (_: unknown, e: any) => {
+    seen.runs.push(e)
+    return { value: { exitCode: 0, stdout: JSON.stringify(reply), stderr: '' } }
+  })
+}
+
+const start = { cwd: '/work', surface: 'terminal', isInteractive: true } as const
+
+for (const [version, registered] of [['2.1.286', 0], ['2.1.287', 1], ['2.1.346', 1], ['3.0.0', 1]] as const) {
+  test(`registration on ${version}`, async ($, on) => {
+    const seen = { registered: [] as string[], runs: [] as any[] }
+    engine(on, version, {}, seen)
+    await $.session.start(start)
+    expect(seen.registered.length).toBe(registered)
+  })
+}
+
+test('identity comes from the engine, not from model input', async ($, on) => {
+  const seen = { registered: [] as string[], runs: [] as any[] }
+  engine(on, '2.1.346', { ok: true, result: { sources: ['batch'] } }, seen)
+  await $.session.start(start)
+  const answer = await $.tool.call({ tool: TOOL, session_id: 'forged' })
+  expect(answer.result).toBe('{"sources":["batch"]}')
+  const sent = JSON.stringify(seen.runs)
+  expect(sent).toContain('native-session')
+  expect(sent).not.toContain('forged')
+})
+
+test('a subagent is refused before anything runs', async ($, on) => {
+  const seen = { registered: [] as string[], runs: [] as any[] }
+  engine(on, '2.1.346', { ok: true, result: {} }, seen)
+  await $.session.start(start)
+  const answer = await $.tool.call({ tool: TOOL, agentId: 'child' })
+  expect(JSON.stringify(answer)).toContain('primary_required')
+  expect(seen.runs.length).toBe(0)
+})
+
+test('a core failure reports its code only', async ($, on) => {
+  const seen = { registered: [] as string[], runs: [] as any[] }
+  engine(on, '2.1.346', { ok: false, error: { code: 'validation_failed', message: 'private detail' } }, seen)
+  await $.session.start(start)
+  const text = JSON.stringify(await $.tool.call({ tool: TOOL }))
+  expect(text).toContain('validation_failed')
+  expect(text).not.toContain('private detail')
+})

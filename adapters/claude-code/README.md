@@ -2,9 +2,10 @@
 
 ## Evidence and state (2026-10-15)
 
-- Installed: **2.1.220**, supplied by the caller; native execution was not run.
-- Release reference: **2.1.299**, not the installed build.
+- Version constraint: Claude Code **2.1.287 or later**.
+- `memory_session_context` was run headless on **2.1.346** (2026-12-12, mod loaded with `--plugin-dir`); 2.1.287 itself was not run.
 - Activation: **inert**. Package artifacts require explicit composition; no settings, plugins or UAT-generated files are installed/changed.
+- The command hooks in this file's behaviour table and the mod below are separate: the hooks work without the mod.
 - Operational implementation: primary tool capture, checkpointing, index orientation, prompt BM25 retrieval and write guards use the shared worker. Native qualification and custom-tool transport remain blocked.
 
 Official sources fetched on 2026-10-15:
@@ -50,7 +51,13 @@ Errors expose codes only, not prompts, transcripts, raw tool output or traceback
 
 `python3 /absolute/package/adapters/claude-code/hook.py --diagnostic OP --arguments JSON` reads an operator-provided hook fixture on stdin. Operations are `index` (no arguments), `find` (`query`, `includeEvidence`), `recall` (`slug`, `scope`), `backlinks` (`slug`) and `audit` (`mode`). Diagnostics force role `unknown` and reject identity arguments. `context` and the former `--read memory_session_context` path are unavailable: semantic context can mutate state, and operator/model fixtures do not authenticate a native session. This is not a model-facing fallback or native custom-tool discovery.
 
-The installed 2.1.220 cannot host the documented >=2.1.287 mods surface. Build-matched declarations and a qualified per-call session/actor contract are missing; MCP has no qualified alternative binding. Obtain a supported build's generated declarations, verify trusted `tool.call` identity and process stdin contracts, then implement/qualify custom tools. No mod, types, server or tool registration is fabricated here.
+## Memory tool mod
+
+`mod/` registers `memory_session_context` as `mcp__session-chronicle-tools__memory_session_context`, on Claude Code 2.1.287 or later. It takes no input: the session id is `$.session.id()`, the workspace `$.session.root()`, and a call from a subagent or teammate (`agentId` set) is refused. It runs behind the permission check and calls the shared core's `context` operation; a failure returns the core's error code only.
+
+The standalone installer copies it to `.claude/skills/session-chronicle-tools/`, where it reaches the core at `../../hooks/session-chronicle/core/`, and names the tool in the installed `session-chronicle` skill. Claude Code loads a plugin from a project's `.claude/skills/` only after the workspace trust dialog is accepted, so an untrusted project, or `claude -p` there, has no tool. A `--global` install has no such condition.
+
+The other `memory_*` tools are not provided. The portable UAT package does not include the mod.
 
 ## Verification
 

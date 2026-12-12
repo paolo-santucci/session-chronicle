@@ -10,5 +10,5 @@
     "types": ["bun"]
   },
   "include": ["index.ts", "index.test.ts", "adapters/**/*.ts", "tests/**/*.ts"],
-  "exclude": ["adapters/**/entry.ts"]
+  "exclude": ["adapters/**/entry.ts", "adapters/claude-code/mod"]
 }

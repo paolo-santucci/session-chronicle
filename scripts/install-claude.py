@@ -23,6 +23,15 @@ ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = "hooks/session-chronicle"
 HOOK = BUNDLE + "/adapters/claude-code/hook.py"
 MARKER = BUNDLE + "/.session-chronicle-install.json"
+# A folder in skills/ with a plugin manifest is loaded by Claude Code as a plugin.
+MOD = "skills/session-chronicle-tools"
+MOD_FILES = (".claude-plugin/plugin.json", "hooks/hooks.json", "hooks/register.ts")
+TOOL_MAPPING = """
+## Claude Code tool mapping
+
+`memory_session_context` is `mcp__session-chronicle-tools__memory_session_context`. It exists on
+Claude Code 2.1.287 or later, in the primary session. The other `memory_*` operations are unavailable.
+"""
 UAT_STATE = ".agents-toolkit/state.json"
 
 
@@ -61,11 +70,14 @@ def payload(skills_path: str) -> dict[str, bytes]:
             add(f"{BUNDLE}/core/{path.name}", path)
             add(f"skills/session-chronicle/scripts/{path.name}", path)
     add(HOOK, ROOT / "adapters/claude-code/hook.py")
+    for name in MOD_FILES:
+        add(f"{MOD}/{name}", ROOT / "adapters/claude-code/mod" / name)
     for skill in builder.SKILLS:
         base = ROOT / "skills" / skill
         add(f"skills/{skill}/SKILL.md", base / "SKILL.md")
         text = files[f"skills/{skill}/SKILL.md"].decode()
-        files[f"skills/{skill}/SKILL.md"] = claude_skill(text, skills_path).encode()
+        mapping = TOOL_MAPPING if skill == builder.PACKAGE_ID else ""
+        files[f"skills/{skill}/SKILL.md"] = (claude_skill(text, skills_path) + mapping).encode()
         for path in sorted((base / "references").glob("*")):
             if path.suffix in {".md", ".json", ".txt"} and builder.runtime_name(path):
                 add(f"skills/{skill}/references/{path.name}", path)
@@ -191,7 +203,8 @@ def main() -> None:
     except (ValueError, OSError, KeyError, TypeError, AttributeError) as error:
         sys.exit(f"error: {error}")
     print(f"==> done: Claude Code hooks and skills installed; hooks registered in {settings}")
-    print("==> experimental: prompts are not captured and the memory_* tools are unavailable")
+    print("==> experimental: prompts are not captured; of the memory_* tools only memory_session_context "
+          "is provided, on Claude Code 2.1.287 or later")
     print("==> restart Claude Code, then review the registrations with /hooks")
 
 

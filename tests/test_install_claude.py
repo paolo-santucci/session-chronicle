@@ -50,6 +50,16 @@ class InstallClaudeTest(unittest.TestCase):
         self.assertNotIn("{{path:", skill)
         self.assertTrue((self.claude / "skills/session-chronicle/scripts/slugify.py").is_file())
 
+    def test_mod_is_installed_and_named_in_the_skill(self):
+        self.assertEqual(self.install().returncode, 0)
+        mod = self.claude / "skills/session-chronicle-tools"
+        self.assertEqual(json.loads((mod / ".claude-plugin/plugin.json").read_text())["name"], mod.name)
+        self.assertEqual(json.loads((mod / "hooks/hooks.json").read_text()), {"modules": ["./register.ts"]})
+        # The mod reaches the core through this relative path.
+        self.assertTrue((mod / "../../hooks/session-chronicle/core/chronicle.py").resolve().is_file())
+        skill = (self.claude / "skills/session-chronicle/SKILL.md").read_text()
+        self.assertIn("mcp__session-chronicle-tools__memory_session_context", skill)
+
     def test_keeps_existing_settings_and_registers_once(self):
         other = {"hooks": [{"type": "command", "command": "echo mine"}]}
         (self.claude / "settings.local.json").write_text(json.dumps({"model": "x", "hooks": {"Stop": [other]}}))

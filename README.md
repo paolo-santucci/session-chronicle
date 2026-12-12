@@ -47,8 +47,8 @@ continuously running orchestration service.
 - Target-specific native APIs and actual permissions; see the adapter READMEs and capability matrix.
 - Bun and TypeScript for development; UAT's own pinned Python environment for real package integration tests.
 
-Reference targets are OpenCode 2.0.26, Claude Code 2.1.299, Codex CLI 0.163.0 and
-Pi 1.2.0. Chronicle has not run the installed Codex runtime or changed Ansel. These
+Reference targets are OpenCode 2.0.26, Claude Code 2.1.287 or later, Codex CLI 0.163.0
+and Pi 1.2.0. Chronicle has not run the installed Codex runtime or changed Ansel. These
 are separate facts, not a tested compatibility range. See
 `docs/verification.md` for static/fixture results and remaining native checks.
 
@@ -104,8 +104,11 @@ skills in `.claude/skills/`, and registers the hooks in
 `.claude/settings.local.json` (`--global`: `~/.claude/settings.json`), keeping
 existing entries. It refuses any path a UAT deployment owns. It needs only
 `python3`. The limits in [adapters/claude-code/README.md](adapters/claude-code/README.md)
-apply: it is not qualified against a real Claude Code, prompts are not captured,
-the `memory_*` tools are unavailable, and a guard failure denies `Write`/`Edit`.
+apply: it is not fully qualified against a real Claude Code, prompts are not
+captured, and a guard failure denies `Write`/`Edit`. Of the `memory_*` tools only
+`memory_session_context` is provided, by a mod installed in
+`.claude/skills/session-chronicle-tools/`. It needs Claude Code 2.1.287 or later, and
+in a project install the workspace trust dialog must have been accepted.
 
 Add the draft buffer to the target project's `.gitignore`:
 

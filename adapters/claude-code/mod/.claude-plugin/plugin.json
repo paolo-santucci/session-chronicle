@@ -1,0 +1,5 @@
+{
+  "name": "session-chronicle-tools",
+  "version": "0.2.1",
+  "description": "Session Chronicle memory_session_context tool. Requires Claude Code 2.1.287 or later."
+}
