@@ -1,5 +1,5 @@
 schema-version: 2
-last-updated: "2026-12-12T12:00:00+00:00"
+last-updated: "2026-12-12T08:23:26+00:00"
 active-plan: null
 last-plan: "docs/plans/archive/sp-20261116-retrieval-integrity-performance-plan.md"
 
@@ -54,11 +54,9 @@ pending-consolidation: []
 
 recently-completed:
   - date: 2026-12-12
+    summary: "Claude Code memory_session_context provided by a mod (Claude Code >= 2.1.287), verified headless on 2.1.346 with --plugin-dir; CLAUDE.md added."
+  - date: 2026-12-12
     summary: "install-local.sh --container installs into a Podman container from the host (scripts/podman-install.sh), downloading a pinned bun when the container has none, with container name completion (scripts/podman-completion.bash); experimental --harness claudecode install added (hooks in settings.local.json), not yet run in a real Claude Code; tests pass, verified with a stand-in podman only."
-  - date: 2026-11-18
-    summary: "Canon bootstrap completed: 11 approved spec slices plus INDEX and D-001 ADR, produced by 11 parallel extractor drafts with per-domain human review."
-  - date: 2026-11-17
-    summary: "Hardened retrieval: capture marker filter, zero-I/O stopword guard, per-call header memo, single realpath, provenance line, truncation ladder, adapter dedup, new retrieve operation; 213/283/48 tests green."
 
 in-progress:
   - title: "Atomic topics and V2 baseline"
@@ -99,7 +97,7 @@ in-progress:
     next-step: "Run live refactor dry-run after authorized installation."
     blocker: null
   - title: "Portable Chronicle"
-    state: "0.2.1 Codex package implemented locally with eight UAT-composed hooks; 327 tests pass."
+    state: "0.2.1 Codex package built locally; 327 tests pass."
     touched:
       - "README.md"
       - "adapters/codex/README.md"
@@ -115,10 +113,10 @@ in-progress:
       - "tests/test_native_hooks.py"
       - "tests/test_portable_package.py"
       - "tests/test_uat_package.py"
-    next-step: "Commit package changes, then qualify exact 0.2.1 artifacts through authorized UAT deployment."
-    blocker: "Capture/session-context remain unsupported; native qualification and UAT memory-operation broker are missing."
+    next-step: "Commit package changes, then qualify 0.2.1 artifacts via authorized UAT."
+    blocker: "Capture/session-context unsupported; native qualification and UAT broker missing."
   - title: "Retrieval integrity hardening"
-    state: "Review fixes applied; final gate green at 213 script / 283 repository / 48 adapter. Behavioural: slug validation, body-read skip, identity parser, wire-cap clamp, dispatch order."
+    state: "Review fixes applied; gate green at 213 script / 283 repository / 48 adapter tests."
     touched:
       - "skill/session-chronicle/scripts/_memory_markers.py"
       - "skill/session-chronicle/scripts/retrieve-inject.py"
@@ -134,6 +132,8 @@ in-progress:
     blocker: null
 
 next-steps:
+  - "Reinstall on affected projects and confirm the memory_session_context mod loads in a trusted interactive Claude Code session."
+  - "Verify the Claude Code install (SessionStart injection seen 2026-12-12; other hooks unchecked) and the Podman install against real Podman."
   - "Decide whether to reinstall 0.2.1 on opencode-work-tools or archive its 76 records."
   - "Define trusted native continuation entrypoints and generated maintenance-helper ownership mappings."
   - "Run explicit semantic enrichment on the most active project; no semantic-summary records exist across 224 session records."
