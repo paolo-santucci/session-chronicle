@@ -3,3 +3,5 @@ bun.lock
 bun.lockb
 __pycache__/
 *.pyc
+.claude/
+.agents-toolkit/
