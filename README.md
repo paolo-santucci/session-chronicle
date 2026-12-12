@@ -72,9 +72,40 @@ adapter; it is a separate deployment owner and must not replace a UAT-managed
 workspace. Running it changes configuration and needs explicit authorization.
 Source packaging and inspection rendering do not imply installation or activation.
 
+From the host, the same installer configures a running Podman container. The
+project path is the container's:
+
+```sh
+scripts/install-local.sh --container ansel-dev /home/ansel-dev/ansel
+scripts/install-local.sh --container ansel-dev --global
+```
+
+The host needs `bash`, `tar` and `podman`; the container needs `bash`, `tar` and
+`python3`. Without `bun` there, a pinned, sha512-checked build is downloaded from
+the npm registry and removed after the install. For container name completion,
+add `source /path/to/session-chronicle/scripts/podman-completion.bash` to the
+host's `~/.bashrc`.
+`--source CONTAINER:PATH` takes the checkout from another container, `--user`
+selects the container user. See `scripts/podman-install.sh --help`.
+
 OpenCode's V2 host supplies runtime instances of public `@opencode/plugin` and
 `effect` entrypoints. Do not bundle another Effect instance. Pi and command-hook
 requirements are described beside their respective adapters.
+
+### Claude Code (experimental)
+
+```sh
+scripts/install-local.sh --harness claudecode <project-dir>
+scripts/install-local.sh --harness claudecode --container ansel-dev /home/ansel-dev/ansel
+```
+
+This installs the hook bundle in `.claude/hooks/session-chronicle/`, the three
+skills in `.claude/skills/`, and registers the hooks in
+`.claude/settings.local.json` (`--global`: `~/.claude/settings.json`), keeping
+existing entries. It refuses any path a UAT deployment owns. It needs only
+`python3`. The limits in [adapters/claude-code/README.md](adapters/claude-code/README.md)
+apply: it is not qualified against a real Claude Code, prompts are not captured,
+the `memory_*` tools are unavailable, and a guard failure denies `Write`/`Edit`.
 
 Add the draft buffer to the target project's `.gitignore`:
 

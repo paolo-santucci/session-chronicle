@@ -5,6 +5,28 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MARKER_NAME=".session-chronicle-install.json"
 MARKER_VERSION=2
+
+# --container runs this installer inside a Podman container (see podman-install.sh).
+container="" harness="opencode" forward=() arguments=()
+while (($#)); do
+  case "$1" in
+    --container) (($# >= 2)) || { echo "error: --container needs a name" >&2; exit 1; }; container="$2"; shift 2 ;;
+    --container=*) container="${1#*=}"; shift ;;
+    --harness) (($# >= 2)) || { echo "error: --harness needs a value" >&2; exit 1; }; harness="$2"; shift 2 ;;
+    --harness=*) harness="${1#*=}"; shift ;;
+    --source|--user|--bun) (($# >= 2)) || { echo "error: $1 needs a value" >&2; exit 1; }; forward+=("$1" "$2"); shift 2 ;;
+    --source=*|--user=*|--bun=*) forward+=("$1"); shift ;;
+    *) arguments+=("$1"); shift ;;
+  esac
+done
+case "$harness" in opencode|claudecode) ;; *) echo "error: --harness must be opencode or claudecode" >&2; exit 1 ;; esac
+if [ -n "$container" ]; then
+  exec "$REPO_ROOT/scripts/podman-install.sh" --harness "$harness" ${forward[@]+"${forward[@]}"} "$container" ${arguments[@]+"${arguments[@]}"}
+fi
+[ "${#forward[@]}" -eq 0 ] || { echo "error: ${forward[0]%%=*} requires --container" >&2; exit 1; }
+set -- ${arguments[@]+"${arguments[@]}"}
+if [ "$harness" = claudecode ]; then exec python3 -B "$REPO_ROOT/scripts/install-claude.py" "$@"; fi
+
 for required in bun python3; do command -v "$required" >/dev/null 2>&1 || { echo "error: $required is required" >&2; exit 1; }; done
 
 BUNDLED_SKILLS=(); for path in "$REPO_ROOT"/skill/*; do [ -f "$path/SKILL.md" ] && BUNDLED_SKILLS+=("$(basename "$path")"); done
@@ -15,6 +37,13 @@ info() { printf '==> %s\n' "$*"; }
 usage() { cat <<'EOF'
 Usage: scripts/install-local.sh <project-dir> [--force]
        scripts/install-local.sh --global [--force]
+       scripts/install-local.sh --container NAME [--source CONTAINER:PATH]
+                                [--user USER] [--bun PATH] <project-dir>|--global [--force]
+
+--harness opencode|claudecode (default: opencode). claudecode is experimental:
+it installs hooks and skills under .claude/ and needs no bun.
+
+With --container, run from the host; <project-dir> is a path inside NAME.
 
 The staged module contains the portable plugin manifest and adapters. Native
 OpenCode installation uses only legacy skill/ and command/ definitions. --force

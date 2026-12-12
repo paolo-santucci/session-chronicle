@@ -1,5 +1,5 @@
 schema-version: 2
-last-updated: "2026-11-18T22:47:51+01:00"
+last-updated: "2026-12-12T12:00:00+00:00"
 active-plan: null
 last-plan: "docs/plans/archive/sp-20261116-retrieval-integrity-performance-plan.md"
 
@@ -53,6 +53,8 @@ long-plan:
 pending-consolidation: []
 
 recently-completed:
+  - date: 2026-12-12
+    summary: "install-local.sh --container installs into a Podman container from the host (scripts/podman-install.sh), downloading a pinned bun when the container has none, with container name completion (scripts/podman-completion.bash); experimental --harness claudecode install added (hooks in settings.local.json), not yet run in a real Claude Code; tests pass, verified with a stand-in podman only."
   - date: 2026-11-18
     summary: "Canon bootstrap completed: 11 approved spec slices plus INDEX and D-001 ADR, produced by 11 parallel extractor drafts with per-domain human review."
   - date: 2026-11-17
