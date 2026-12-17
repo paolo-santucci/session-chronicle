@@ -199,6 +199,11 @@ function safeCode(code: string): string {
   return /^[a-z0-9_]{1,64}$/.test(code) ? code : "worker_error"
 }
 
+function reasonSuffix(reply: { error: { reasons?: unknown } }): string {
+  const reasons = Array.isArray(reply.error.reasons) ? reply.error.reasons.filter((item): item is string => typeof item === "string" && /^[a-z0-9-]{1,80}$/.test(item)) : []
+  return reasons.length ? ` (${reasons.join(", ")})` : ""
+}
+
 function appendWarning(result: unknown, warning: string): void {
   if (result === null || typeof result !== "object") return
   const target = result as { content?: string | Array<{ type: "text"; text: string }> }
@@ -295,7 +300,7 @@ export function createSessionChronicle(worker: Worker = new ChronicleWorkerClien
         const args = guardArguments(tool, event.input, "pre")
         if (!args) return
         const guard = await worker.call("guard", context, args)
-        if (!guard.ok) throw new Error(`session-chronicle: mutation guard failed: ${guard.error.message}`)
+        if (!guard.ok) throw new Error(`session-chronicle: mutation guard failed: ${guard.error.message}${reasonSuffix(guard)}`)
       })
       await ctx.tool.hook("execute.after", async (raw) => {
         const event = raw as unknown as Input

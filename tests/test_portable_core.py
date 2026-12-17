@@ -1154,6 +1154,16 @@ class RetrieveDispatchTests(unittest.TestCase):
         self.assertNotIn("/", error["message"])
         self.assertEqual(self.retrieve({"query": "the"})["text"], "")
 
+    def test_guard_rejection_names_the_failed_check_without_content_or_paths(self):
+        path = self.base / "topics" / "private-slug.md"
+        failure = self.invoke("guard", {"kind": "replace", "path": str(path), "content":
+            "---\nid: private-slug\ntype: topic\nnote-kind: atomic\n---\nSee [[absent-sibling]].\n"})
+        error = failure["error"]
+        self.assertEqual(error["code"], "validation_failed")
+        self.assertIn("broken-topic-edge", error["reasons"])
+        for private in ("private-slug", "absent-sibling", str(self.project)):
+            self.assertNotIn(private, json.dumps(error))
+
     def test_retrieve_is_read_only(self):
         self.write_topic("octopus")
         before = self.snapshot()

@@ -13,6 +13,7 @@ from _capture import OPERATIONS, ReplayConflict, capture
 from _checkpoint import checkpoint, ensure_directory, publish, writer_lock
 from _docsroot import resolve_base
 from _guards import guard
+from _topic_graph import GuardRejection
 from _identity import AmbiguousIdentity, HARNESSES, canonical_identity
 from _memory_markers import UNTRUSTED_END, UNTRUSTED_START, escape
 from _memory_read import recall, topic_index
@@ -307,4 +308,7 @@ def response(envelope):
     except Exception as error:
         # Never reflect payloads, credentials, filesystem paths or tracebacks to a model.
         code = "validation_failed" if isinstance(error, ValueError) else "operation_failed"
-        return {"ok": False, "error": {"code": code, "message": "Chronicle could not validate or complete this operation; preserve evidence and inspect local state."}}
+        failure = {"code": code, "message": "Chronicle could not validate or complete this operation; preserve evidence and inspect local state."}
+        if isinstance(error, GuardRejection):
+            failure["reasons"] = error.reasons
+        return {"ok": False, "error": failure}

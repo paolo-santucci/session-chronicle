@@ -16,6 +16,19 @@ RESOLUTION_CODES = {"alias-collision", "duplicate-id", "redirect-cycle", "redire
                     "topic-path", "unreadable-topic"}
 
 
+class GuardRejection(ValueError):
+    """A refused mutation. `reasons` holds fixed check codes, never paths or note content."""
+
+    def __init__(self, message, reasons):
+        super().__init__(message)
+        self.reasons = sorted(set(reasons))
+
+
+def rejection(findings):
+    return GuardRejection("; ".join(item["code"] + ": " + item["message"] for item in findings),
+                          (item["code"] for item in findings))
+
+
 def valid_slug(value):
     return isinstance(value, str) and bool(SLUG.fullmatch(value))
 

@@ -7,7 +7,8 @@
     {"type": "object", "additionalProperties": false, "required": ["ok", "error"],
      "properties": {"ok": {"const": false}, "error": {
        "type": "object", "additionalProperties": false, "required": ["code", "message"],
-       "properties": {"code": {"type": "string"}, "message": {"type": "string"}}
+       "properties": {"code": {"type": "string"}, "message": {"type": "string"},
+                      "reasons": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9-]+$"}}}
      }}}
   ]
 }

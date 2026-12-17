@@ -60,7 +60,7 @@ def guard(context, arguments, base):
     if arguments["kind"] == "patch":
         # Patch grammar is shared with the compatibility wrapper, without its native context parser.
         from _portable import load_script
-        from _topic_graph import proposed_graph_findings
+        from _topic_graph import proposed_graph_findings, rejection
         patch = load_script("topic-patch-lint")
         project = Path(context["workspace"])
         if arguments.get("phase", "pre") != "pre":
@@ -68,7 +68,7 @@ def guard(context, arguments, base):
         proposed = patch.proposed_notes(arguments["patch"], project, project, Path(base))
         findings = proposed_graph_findings(proposed, base, project)
         if findings:
-            raise ValueError("; ".join(item["code"] + ": " + item["message"] for item in findings))
+            raise rejection(findings)
         return {"allowed": True, "atomic": False,
                 "snapshots": {str(path): fingerprint(path) for path in proposed}}
     path = local_target(context["workspace"], base, arguments["path"])

@@ -71,6 +71,11 @@ def run_core(message):
         code = error.get("code") if isinstance(error, dict) else None
         if not isinstance(code, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", code):
             code = "worker_failed"
+        reasons = error.get("reasons") if isinstance(error, dict) else None
+        if isinstance(reasons, list):
+            safe = [item for item in reasons if isinstance(item, str) and re.fullmatch(r"[a-z0-9-]{1,80}", item)]
+            if safe:
+                code += " (" + ", ".join(safe) + ")"
         raise Blocked(code)
     if not isinstance(reply.get("result"), (dict, str)):
         raise Blocked("invalid_worker_result")
