@@ -1,5 +1,5 @@
 schema-version: 2
-last-updated: "2026-12-12T08:23:26+00:00"
+last-updated: "2026-12-17T21:02:12+00:00"
 active-plan: null
 last-plan: "docs/plans/archive/sp-20261116-retrieval-integrity-performance-plan.md"
 
@@ -53,6 +53,10 @@ long-plan:
 pending-consolidation: []
 
 recently-completed:
+  - date: 2026-12-17
+    summary: "Guard refusals now report the failed check codes (e.g. broken-topic-edge) instead of bare validation_failed."
+  - date: 2026-12-12
+    summary: ".claude/ and .agents-toolkit/ added to .gitignore; session journal under docs/sessions/ committed."
   - date: 2026-12-12
     summary: "Claude Code memory_session_context provided by a mod (Claude Code >= 2.1.287), verified headless on 2.1.346 with --plugin-dir; CLAUDE.md added."
   - date: 2026-12-12
