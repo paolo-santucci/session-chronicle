@@ -16,7 +16,7 @@ export type WorkerContext = {
 
 export type WorkerReply =
   | { ok: true; result: object | string }
-  | { ok: false; error: { code: string; message: string } }
+  | { ok: false; error: { code: string; message: string; reasons?: string[] } }
 
 type WorkerRequest = {
   schema_version: 1

@@ -6,7 +6,7 @@ import type { AgentToolResult, ExtensionAPI, ExtensionContext, ToolCallEvent } f
 
 type Role = "primary" | "delegated" | "unknown"
 type Operation = "capture" | "checkpoint" | "context" | "find" | "recall" | "backlinks" | "audit" | "index" | "guard" | "continuation" | "retrieve"
-type WorkerReply = { ok: true; result: object | string } | { ok: false; error: { code: string; message: string } }
+type WorkerReply = { ok: true; result: object | string } | { ok: false; error: { code: string; message: string; reasons?: string[] } }
 type RunWorker = (operation: Operation, context: ExtensionContext, arguments_: Record<string, unknown>) => Promise<WorkerReply>
 type WorkerRunnerOptions = {
   timeoutMs?: number
@@ -155,8 +155,12 @@ function guardArguments(event: ToolCallEvent): Record<string, unknown>[] | undef
   return undefined
 }
 
+function safeReasons(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string" && /^[a-z0-9-]{1,80}$/.test(item)) : []
+}
+
 function guardBlocks(reply: WorkerReply): { block: boolean; reason: string } | undefined {
-  if (!reply.ok) return { block: true, reason: `session-chronicle: write guard unavailable (${reply.error.code})` }
+  if (!reply.ok) return { block: true, reason: `session-chronicle: write guard unavailable (${[reply.error.code, ...safeReasons(reply.error.reasons)].join(", ")})` }
   const result = record(reply.result)
   if (result?.allowed === false || result?.block === true) return { block: true, reason: "session-chronicle: write blocked by memory guard" }
   return undefined

@@ -30,7 +30,7 @@ One versioned process protocol and one on-disk memory layout, shared unchanged b
 - **Admits only completed, user-originated capture events.** Everything else returns `{"status":"skipped","reason":"unadmitted_event"}` (`skill/session-chronicle/scripts/_portable.py:275-279`).
 - **Answers retrieval without touching memory.** `retrieve` resolves and answers before any docs-root resolution, so a stopword or empty query can never fail on a broken root (EC-01) (`skill/session-chronicle/scripts/_portable.py:265-267`).
 - **Wraps all recalled text as untrusted.** Note bodies returned by `find`, `retrieve`, `recall`, `backlinks`, `audit`, `index` and `context` are delimited by untrusted markers, and stored text is escaped (`skill/session-chronicle/scripts/_portable.py:132-139`, `:166-199`).
-- **Fails closed with fixed error codes.** Unexpected exceptions are never reflected: only `validation_failed`/`operation_failed` with a generic message reach the caller, with no payload, path, credential or traceback (`skill/session-chronicle/scripts/_portable.py:298-310`).
+- **Fails closed with fixed error codes.** Unexpected exceptions are never reflected: only `validation_failed`/`operation_failed` with a generic message reach the caller, with no payload, path, credential or traceback (`skill/session-chronicle/scripts/_portable.py:298-312`). A guard rejection from topic validation or the secret scan also carries `reasons`, a list of fixed check codes such as `broken-topic-edge`, which adapters append to the refusal.
 
 ## Public contracts
 
